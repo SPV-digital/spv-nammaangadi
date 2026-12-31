@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ನಮ್ಮ ಅಂಗಡಿ (Namma Angadi) by SPV Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Tamma+2:wght@600;800&family=Noto+Sans+Kannada:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#fbfcf8;--card:#fff;--ink:#22201b;--mute:#66645c;--line:#dcded4;--maroon:#8c1c2b;--turmeric:#f4b400;--green:#137a3d}
+@media(prefers-color-scheme:dark){:root{--bg:#171a17;--card:#212521;--ink:#f0f1ea;--mute:#a9ada2;--line:#3a4038}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans Kannada',system-ui,sans-serif}
+h1,h2,h3{font-family:'Baloo Tamma 2',system-ui,sans-serif;line-height:1.3;margin:0 0 10px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:var(--maroon);color:#fff;border-bottom:6px solid var(--turmeric)}
+header b{font-family:'Baloo Tamma 2',sans-serif;cursor:pointer}
+main{max-width:860px;margin:auto;padding:16px}
+button,.btn{font:600 15px 'Noto Sans Kannada',sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 14px;cursor:pointer;text-decoration:none}
+button:disabled{opacity:.6;cursor:wait}
+.green{background:var(--green);border-color:var(--green);color:#fff}
+.danger{color:#d0342c}
+input,textarea{width:100%;font:inherit;padding:10px;margin:4px 0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+:focus-visible{outline:3px solid var(--turmeric);outline-offset:2px}
+.board{background:var(--turmeric);color:#3b0a12;border:8px double var(--maroon);padding:30px 18px;text-align:center;margin:14px 0 28px}
+.board h1{font-size:clamp(28px,7vw,46px);color:var(--maroon)}
+.board .green{font-size:18px;padding:14px 24px}
+.steps{padding-left:22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.item{flex-wrap:wrap;display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item div{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.product{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:5px;overflow-wrap:anywhere}
+.pic{height:120px;width:100%;object-fit:cover;border-radius:6px;background:var(--line);display:grid;place-items:center;font-size:40px}
+.price{font-weight:600;font-size:18px;margin-top:auto}
+.thumb{width:52px;height:52px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px}
+.cats button{white-space:nowrap}
+.cats .on{background:var(--maroon);color:#fff}
+#cartbar{position:sticky;bottom:0;background:var(--card);border-top:4px solid var(--turmeric);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+#cartLines{max-height:30vh;overflow:auto}
+dialog{width:min(380px,92vw);border:0;border-top:6px solid var(--turmeric);border-radius:12px;background:var(--card);color:var(--ink);padding:20px}
+dialog::backdrop{background:#0009}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(420px,92vw);background:#222;color:#fff;padding:12px;border-radius:8px;z-index:9;text-align:center}
+.view{border:0;background:none;padding:0;text-align:left;font-weight:400}
+del{font-size:14px;font-weight:400}
+dialog{max-height:90vh;overflow:auto;overflow-wrap:anywhere}
+#mainPhoto .pic{height:300px;object-fit:contain}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills button{padding:4px 10px;border-radius:20px;font-size:13px}
+.pills .on{background:var(--maroon);color:#fff}
+.off{background:#b91c1c;color:#fff;font-size:12px;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+input[type=radio]{width:auto;margin-right:8px}
+[hidden]{display:none!important}
+.customer #authBtn,.customer #landing{display:none!important}
+</style>
+<script>if(new URLSearchParams(location.search).get('shop'))document.documentElement.classList.add('customer')</script>
+</head>
+<body>
+<header>
+  <b id="brand">ನಮ್ಮ ಅಂಗಡಿ (Namma Angadi) by SPV Digital</b>
+  <button id="authBtn">Login / ಲಾಗಿನ್</button>
+</header>
+<div id="toast" role="status" hidden></div>
+
+<main id="landing">
+  <section class="board">
+    <h1>ನಿಮ್ಮ ಅಂಗಡಿ, ಈಗ WhatsApp ನಲ್ಲಿ</h1>
+    <p>2 ನಿಮಿಷದಲ್ಲಿ ನಿಮ್ಮ ಆನ್‌ಲೈನ್ ಸ್ಟೋರ್ ತೆರೆಯಿರಿ. ಗ್ರಾಹಕರ ಆರ್ಡರ್ ನೇರವಾಗಿ ನಿಮ್ಮ WhatsApp ಗೆ ಬರುತ್ತದೆ.<br>Open your online store in 2 minutes and receive orders on WhatsApp.</p>
+    <button class="green" id="startBtn">ಉಚಿತವಾಗಿ ಸ್ಟೋರ್ ತೆರೆಯಿರಿ</button>
+  </section>
+  <h2>ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ? (How it works)</h2>
+  <ol class="steps">
+    <li>ಖಾತೆ ತೆರೆದು ಅಂಗಡಿ ವಿವರ ಹಾಕಿ. Sign up and add your shop details.</li>
+    <li>ಸಾಮಾನುಗಳು ಮತ್ತು ಬೆಲೆ ಸೇರಿಸಿ. Add products and prices.</li>
+    <li>QR ಕೋಡ್ ಅಥವಾ ಲಿಂಕ್ ಹಂಚಿಕೊಳ್ಳಿ. Share your QR code or link.</li>
+  </ol>
+</main>
+
+<main id="dashboard" hidden>
+  <p class="panel" id="planBadge" role="status" style="font-weight:600" hidden></p>
+  <form class="panel" id="shopForm">
+    <h2>ಅಂಗಡಿ ವಿವರ (Shop details)</h2>
+    <label>ಅಂಗಡಿ ಹೆಸರು (Shop name)<input name="shop_name" required maxlength="80"></label>
+    <label>ಲಿಂಕ್ ಹೆಸರು (English letters, numbers, hyphen)<input name="slug" required pattern="[a-z0-9\-]{3,40}" placeholder="ravi-stores" autocapitalize="none"></label>
+    <label>ಊರು / ವಿಳಾಸ (City / Full Address)<textarea name="city" rows="4" required maxlength="300"></textarea></label>
+    <label>WhatsApp ಸಂಖ್ಯೆ<input name="whatsapp_number" type="tel" required placeholder="9876543210"></label>
+    <button class="green">ಉಳಿಸಿ (Save shop)</button>
+  </form>
+
+  <section class="panel" id="share" hidden>
+    <h2>ನಿಮ್ಮ ಸ್ಟೋರ್ ಲಿಂಕ್ (Your store link)</h2>
+    <img id="qr" width="150" height="150" alt="Store QR code" style="background:#fff;padding:6px">
+    <p id="link" style="overflow-wrap:anywhere"></p>
+    <div class="row">
+      <button class="green" id="previewBtn">Preview Store</button>
+      <button id="copyBtn">ಲಿಂಕ್ ಕಾಪಿ (Copy link)</button>
+    </div>
+  </section>
+
+  <section class="panel" id="productPanel" hidden>
+    <h2>ಸಾಮಾನು ಸೇರಿಸಿ (Add product)</h2>
+    <form id="productForm">
+      <label>ಹೆಸರು (Name)<input name="name" required maxlength="100"></label>
+      <label>ವರ್ಗ (Category)<input name="category" required maxlength="40" placeholder="ದಿನಸಿ / Grocery"></label>
+      <label>ಮೂಲ ಬೆಲೆ / MRP ₹ (Original Price - Optional)<input name="original_price" type="number" min="0" step="0.01"></label>
+      <label>ಮಾರಾಟ ಬೆಲೆ ₹ (Selling Price - Required)<input name="price" type="number" min="0" step="0.01" required></label>
+      <label>ಫೋಟೋಗಳು (Photos, up to 4)<input name="photos" type="file" accept="image/*" multiple></label>
+      <label>ಬಣ್ಣಗಳು / ಸೈಜ್ (Colours / Variants - comma separated)<input name="variants" maxlength="300" placeholder="Coffee Blue, Royal Blue, Wine, Maroon"></label>
+      <label>ವಿವರಣೆ (Description - Optional)<textarea name="description" rows="3" maxlength="1000"></textarea></label>
+      <button class="green">ಸೇರಿಸಿ (Add product)</button>
+    </form>
+    <h3 style="margin-top:20px">ನಿಮ್ಮ ಸಾಮಾನುಗಳು (Your products)</h3>
+    <div id="myProducts"></div>
+  </section>
+
+  <form class="panel" id="passwordForm">
+    <h2>Change Password (ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಿ)</h2>
+    <label>ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ (New Password)<input name="password" type="password" minlength="6" required autocomplete="new-password"></label>
+    <button class="green">Update Password</button>
+    <p id="passwordMsg" role="status"></p>
+  </form>
+<dialog id="editModal">
+  <form id="editForm">
+    <h2>Edit (ಬದಲಾಯಿಸಿ)</h2>
+    <label>ಹೆಸರು (Name)<input name="name" required maxlength="100"></label>
+    <label>ಮೂಲ ಬೆಲೆ / MRP ₹ (Original Price - Optional)<input name="original_price" type="number" min="0" step="0.01"></label>
+      <label>ಮಾರಾಟ ಬೆಲೆ ₹ (Selling Price - Required)<input name="price" type="number" min="0" step="0.01" required></label>
+    <label>ಬಣ್ಣಗಳು / ಸೈಜ್ (Colours / Variants - comma separated)<input name="variants" maxlength="300" placeholder="Coffee Blue, Royal Blue, Wine, Maroon"></label>
+      <label>ವಿವರಣೆ (Description - Optional)<textarea name="description" rows="3" maxlength="1000"></textarea></label>
+    <p id="editMsg" role="alert"></p>
+    <div class="row"><button class="green">ಉಳಿಸಿ (Save)</button><button type="button" id="editClose">ಮುಚ್ಚಿ (Close)</button></div>
+  </form>
+</dialog>
+
+</main>
+
+<div id="store" hidden>
+  <main>
+    <button id="backBtn" hidden>ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗೆ ಹಿಂತಿರುಗಿ (Back)</button>
+    <h1 id="storeName"></h1>
+    <p id="storeCity" style="white-space:pre-line;overflow-wrap:anywhere"></p>
+    <p class="panel" id="inactive" style="text-align:center;border-top:6px solid var(--turmeric)" hidden>ಈ ಅಂಗಡಿಯ ಸೇವೆ ಸದ್ಯಕ್ಕೆ ಸಕ್ರಿಯವಾಗಿಲ್ಲ (Store Pending Activation / Subscription Expired). ಹೆಚ್ಚಿನ ಮಾಹಿತಿಗಾಗಿ ಅಡ್ಮಿನ್ (8050949959) ಸಂಪರ್ಕಿಸಿ.</p>
+    <input id="search" type="search" placeholder="ಹುಡುಕಿ (Search products)" aria-label="Search products">
+    <div class="cats" id="cats"></div>
+    <div class="grid" id="products"></div>
+  </main>
+  <div id="cartbar" hidden>
+    <div id="cartLines" hidden></div>
+    <div class="row" style="justify-content:space-between">
+      <button id="cartToggle" aria-expanded="false"></button>
+      <button class="green" id="orderBtn">Order on WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<footer style="text-align:center;font-size:13px;color:var(--mute);padding:16px">Powered by ಸದ್ಯ ಪ್ರಸಾದಿನಿ ವಿಶ್ವಸಾಕ್ಷಿಣಿ (SPV Digital)</footer>
+
+<dialog id="productModal"><div id="detail"></div></dialog>
+
+<dialog id="checkoutModal">
+  <form id="checkoutForm">
+    <h2>ಆರ್ಡರ್ ವಿವರ (Checkout)</h2>
+    <label>ಗ್ರಾಹಕರ ಹೆಸರು (Customer Name)<input name="customer" required maxlength="80" autocomplete="name"></label>
+    <label>ಫೋನ್ ನಂಬರ್ (Phone Number)<input name="phone" type="tel" required maxlength="16" autocomplete="tel"></label>
+    <p>ಡೆಲಿವರಿ ವಿಧ (Delivery Mode)</p>
+    <p><label><input type="radio" name="mode" value="Home Delivery (ಮನೆಗೆ ತಲುಪಿಸಿ)" data-home checked>Home Delivery (ಮನೆಗೆ ತಲುಪಿಸಿ)</label><br>
+    <label><input type="radio" name="mode" value="Store Pickup (ಅಂಗಡಿಗೆ ಬಂದು ತೆಗೆದುಕೊಳ್ಳುತ್ತೇನೆ)">Store Pickup (ಅಂಗಡಿಗೆ ಬಂದು ತೆಗೆದುಕೊಳ್ಳುತ್ತೇನೆ)</label></p>
+    <label id="addressBox">ವಿಳಾಸ / ಪಿನ್‌ಕೋಡ್ (Full Address)<textarea name="address" rows="3" required maxlength="300" autocomplete="street-address"></textarea></label>
+    <p id="checkoutMsg" role="alert"></p>
+    <button class="green">Confirm &amp; Send on WhatsApp</button>
+    <button type="button" id="checkoutClose">ಮುಚ್ಚಿ (Close)</button>
+  </form>
+</dialog>
+
+<dialog id="authModal">
+  <form id="authForm">
+    <h2 id="authTitle"></h2>
+    <label>Email<input name="email" type="email" required autocomplete="email"></label>
+    <label>Password (ಕನಿಷ್ಠ 6 ಅಕ್ಷರ)<input name="password" type="password" minlength="6" required autocomplete="current-password"></label>
+    <p id="authMsg" role="alert"></p>
+    <div class="row">
+      <button class="green" id="authSubmit"></button>
+      <button type="button" id="authClose">ಮುಚ್ಚಿ (Close)</button>
+    </div>
+    <p><button type="button" id="authSwitch"></button></p>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://nwqohgksdjyrardtwogv.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_FYHyCF1OMPNSrHPRRQ1GJw_1qsWEZkF';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const money=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+let picked={},mine=[],editId=null,db,user=null,myShop=null,shop=null,items=[],cart={},category='',signup=false,storeRequest=0;
+
+function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(t.timer);t.timer=setTimeout(()=>t.hidden=true,4500)}
+function show(id){$('checkoutModal').close();$('productModal').close();$('editModal').close();if(id==='dashboard'&&!user)id='landing';document.documentElement.classList.remove('customer');['landing','dashboard','store'].forEach(v=>$(v).hidden=v!==id);$('authBtn').textContent=user?'Logout / ಲಾಗೌಟ್':'Login / ಲಾಗಿನ್';$('authBtn').hidden=id==='store';scrollTo(0,0)}
+const slugInUrl=()=>new URLSearchParams(location.search).get('shop');
+const storeUrl=slug=>location.href.split(/[?#]/)[0]+'?shop='+encodeURIComponent(slug);
+function setUrl(url){try{history.pushState(null,'',url)}catch(e){}}
+function pic(p,cls){const ok=/^https?:\/\//i.test(p.image_url||'');return ok?`<img class="pic ${cls}" src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">`:`<span class="pic ${cls}" aria-hidden="true">🛍️</span>`}
+const priceHtml=p=>(Number(p.original_price)>Number(p.price)?`<del style="color:#dc2626;">${money(p.original_price)}</del> `:'')+`<b>${money(p.price)}</b>`;
+const byId=(list,id)=>list.find(p=>String(p.id)===id);
+const amounts=v=>({price:Number(v.price),original_price:v.original_price?Number(v.original_price):null});
+const variantsOf=p=>[...new Set(String(p.variants||'').split(',').map(x=>x.trim()).filter(Boolean))];
+function off(p){const o=Number(p.original_price),n=Number(p.price),pct=o>n?Math.round((o-n)/o*100):0;return pct?`<span class="off">${pct}% OFF</span>`:''}
+const pills=p=>`<div class="pills">${variantsOf(p).map(v=>`<button type="button" class="${picked[p.id]===v?'on':''}" aria-pressed="${picked[p.id]===v}" data-pick="${esc(v)}" data-id="${esc(p.id)}">${esc(v)}</button>`).join('')}</div>`;
+const shareBtn=p=>`<button type="button" data-share="${esc(p.id)}">Share 🔗</button>`;
+function whatsapp(number,text){const url=`https://wa.me/${number}?text=${encodeURIComponent(text)}`;if(!window.open(url,'_blank'))location.href=url}
+async function run(query){const {data,error}=await query;if(error)throw error;return data}
+async function busy(btn,task){btn.disabled=true;try{await task()}catch(e){toast(e.code==='23505'?'ಈ ಲಿಂಕ್ ಹೆಸರು ಬಳಕೆಯಲ್ಲಿದೆ. ಬೇರೆ ಹೆಸರು ಹಾಕಿ (Link name already taken).':'ದೋಷ (Error): '+e.message)}finally{btn.disabled=false}}
+const getProducts=shopId=>run(db.from('products').select('*').eq('shop_id',shopId).order('name'));
+
+/* Auth */
+function openAuth(isSignup){signup=isSignup;$('authTitle').textContent=$('authSubmit').textContent=signup?'Sign Up / ನೋಂದಣಿ':'Login / ಲಾಗಿನ್';$('authSwitch').textContent=signup?'ಖಾತೆ ಇದೆಯೇ? Login':'ಹೊಸಬರೇ? Sign Up';$('authMsg').textContent='';if(!$('authModal').open)$('authModal').showModal()}
+
+/* Dashboard */
+async function loadDashboard(){
+  if(!user)return show('landing');
+  show('dashboard');
+  const f=$('shopForm'),owner=user.id;
+  f.reset();$('passwordForm').reset();$('passwordMsg').textContent='';myShop=null;renderShare();$('myProducts').innerHTML='';
+  const button=f.querySelector('button');
+  button.disabled=true;
+  try{
+    const rows=await run(db.from('shops').select('*').eq('owner_id',owner).limit(1));
+    if(user?.id!==owner)return;
+    myShop=rows[0]||null;
+    if(myShop)['shop_name','slug','city','whatsapp_number'].forEach(k=>f.elements[k].value=myShop[k]||'');
+    renderShare();button.disabled=false;
+    if(myShop)await loadMyProducts();
+  }catch(e){toast('ವಿವರ ತರಲಾಗಲಿಲ್ಲ. ಪುಟ ರಿಫ್ರೆಶ್ ಮಾಡಿ: '+e.message)}
+}
+function renderShare(){
+  $('share').hidden=$('productPanel').hidden=$('planBadge').hidden=!myShop;
+  $('planBadge').textContent=myShop?.is_active===true?'✅ Active Plan':'⏳ Pending Activation (ಅಡ್ಮಿನ್ ಅನುಮತಿಗಾಗಿ ಕಾಯುತ್ತಿದೆ - ಸಂಪರ್ಕಿಸಿ: 8050949959)';
+  if(!myShop)return;
+  const url=storeUrl(myShop.slug);
+  $('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(url);
+  $('link').textContent=url+(location.protocol==='file:'?' (ಗ್ರಾಹಕರಿಗೆ ಹಂಚಲು ಮೊದಲು ಈ ಫೈಲ್ ಅನ್ನು host ಮಾಡಿ / Host this file before sharing)':'');
+}
+async function loadMyProducts(){
+  const id=myShop.id,list=await getProducts(id);
+  if(myShop?.id!==id)return;
+  mine=list;
+  $('myProducts').innerHTML=list.map(p=>`<div class="item">${pic(p,'thumb')}<div><b>${esc(p.name)}</b><br>${esc(p.category)}, ${priceHtml(p)}</div><button data-edit="${esc(p.id)}">Edit (ಬದಲಾಯಿಸಿ)</button><button class="danger" data-del="${esc(p.id)}">Delete</button></div>`).join('')||'<p>ಇನ್ನೂ ಸಾಮಾನು ಇಲ್ಲ. ಮೇಲೆ ಮೊದಲ ಸಾಮಾನು ಸೇರಿಸಿ.</p>';
+}
+$('shopForm').onsubmit=e=>{e.preventDefault();const f=e.target;busy(f.querySelector('button'),async()=>{
+  const v=Object.fromEntries(new FormData(f));
+  let phone=v.whatsapp_number.replace(/\D/g,'').replace(/^0+/,'');
+  if(phone.length===10)phone='91'+phone;
+  if(phone.length<11||phone.length>15)throw new Error('ಸರಿಯಾದ WhatsApp ಸಂಖ್ಯೆ ಹಾಕಿ (Invalid number)');
+  const row={owner_id:user.id,shop_name:v.shop_name.trim(),slug:v.slug,city:v.city.trim(),whatsapp_number:phone};
+  const q=myShop?db.from('shops').update(row).eq('id',myShop.id):db.from('shops').insert(row);
+  myShop=await run(q.select().single());
+  f.elements.whatsapp_number.value=phone;
+  renderShare();toast('ಅಂಗಡಿ ಉಳಿಸಲಾಗಿದೆ (Shop saved)');await loadMyProducts();
+})};
+/* Resize to max 600px wide, JPEG 0.7, then shrink further until under 100 KB */
+async function compress(file){
+  const url=URL.createObjectURL(file),fail='ಈ ಫೋಟೋ ತೆರೆಯಲಾಗಲಿಲ್ಲ. JPG ಅಥವಾ PNG ಆಯ್ಕೆ ಮಾಡಿ (Could not read this photo)';
+  try{
+    const img=new Image();
+    await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error(fail));img.src=url});
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    let width=Math.min(600,img.naturalWidth),quality=0.7;
+    for(;;){
+      canvas.width=width;canvas.height=Math.max(1,Math.round(img.naturalHeight*width/img.naturalWidth));
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const blob=await new Promise(done=>canvas.toBlob(done,'image/jpeg',quality));
+      if(!blob)throw new Error(fail);
+      if(blob.size<100000)return blob;
+      if(quality>0.5)quality-=0.1;else width=Math.max(1,Math.round(width*0.8));
+    }
+  }finally{URL.revokeObjectURL(url)}
+}
+$('productForm').onsubmit=e=>{e.preventDefault();const f=e.target;busy(f.querySelector('button'),async()=>{
+  const v=Object.fromEntries(new FormData(f)),files=[...f.elements.photos.files],shopId=myShop.id;
+  if(files.length>4)throw new Error('ಗರಿಷ್ಠ 4 ಫೋಟೋ ಆಯ್ಕೆ ಮಾಡಿ (Choose up to 4 photos)');
+  const bucket=db.storage.from('product-images'),paths=[],urls=[];
+  try{
+    for(const [i,file] of files.entries()){
+      toast(`ಫೋಟೋ ಅಪ್‌ಲೋಡ್ (Uploading) ${i+1}/${files.length}`);
+      const small=await compress(file);
+      const path=`${user.id}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+      await run(bucket.upload(path,small,{contentType:'image/jpeg'}));
+      paths.push(path);urls.push(bucket.getPublicUrl(path).data.publicUrl);
+    }
+    await run(db.from('products').insert({shop_id:shopId,name:v.name.trim(),category:v.category.trim(),...amounts(v),description:v.description.trim()||null,variants:v.variants.trim()||null,image_url:urls[0]||null,extra_images:urls}));
+  }catch(err){
+    if(paths.length)await bucket.remove(paths);
+    throw err;
+  }
+  f.reset();toast('ಸಾಮಾನು ಸೇರಿಸಲಾಗಿದೆ (Product added)');await loadMyProducts();
+})};
+$('editClose').onclick=()=>$('editModal').close();
+$('editForm').onsubmit=e=>{e.preventDefault();const f=e.target;$('editMsg').textContent='';busy(f.querySelector('button'),async()=>{
+  try{
+    const v=Object.fromEntries(new FormData(f));
+    const saved=await run(db.from('products').update({name:v.name.trim(),...amounts(v),description:v.description.trim()||null,variants:v.variants.trim()||null}).eq('id',editId).select());
+    if(!saved.length)throw new Error('ಅನುಮತಿ ಇಲ್ಲ (Not saved)');
+    $('editModal').close();toast('ಬದಲಾವಣೆ ಉಳಿಸಲಾಗಿದೆ (Updated)');await loadMyProducts();
+  }catch(err){$('editMsg').textContent='ದೋಷ (Error): '+err.message}
+})};
+$('myProducts').onclick=e=>{
+  const edit=e.target.closest('[data-edit]');
+  if(edit){
+    const p=byId(mine,edit.dataset.edit);editId=p.id;
+    ['name','original_price','price','variants','description'].forEach(k=>$('editForm').elements[k].value=p[k]??'');
+    $('editMsg').textContent='';$('editModal').showModal();return;
+  }
+  const b=e.target.closest('[data-del]');if(!b||!confirm('ಈ ಸಾಮಾನು ಅಳಿಸಬೇಕೇ? (Delete this product?)'))return;busy(b,async()=>{
+  const gone=await run(db.from('products').delete().eq('id',b.dataset.del).select());
+  if(!gone.length)throw new Error('ಅಳಿಸಲು ಅನುಮತಿ ಇಲ್ಲ (Not deleted)');
+  await loadMyProducts();
+})};
+
+$('passwordForm').onsubmit=e=>{e.preventDefault();const f=e.target;$('passwordMsg').textContent='';busy(f.querySelector('button'),async()=>{
+  await run(db.auth.updateUser({password:f.elements.password.value}));
+  f.reset();$('passwordMsg').textContent='✅ ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ಯಶಸ್ವಿಯಾಗಿ ಬದಲಾಯಿಸಲಾಗಿದೆ!';
+})};
+
+/* Public store */
+async function loadStore(slug){
+  const request=++storeRequest;
+  shop=null;items=[];cart={};picked={};category='';$('search').value='';
+  $('storeName').textContent='ತೆರೆಯುತ್ತಿದೆ… (Loading)';$('storeCity').textContent='';$('cats').innerHTML=$('products').innerHTML='';
+  $('backBtn').hidden=!user||!!slugInUrl();renderCart();
+  $('inactive').hidden=true;$('search').hidden=$('cats').hidden=$('products').hidden=false;show('store');
+  try{
+    const found=(await run(db.from('shops').select('id,shop_name,slug,city,whatsapp_number,is_active').eq('slug',slug).limit(1)))[0];
+    const list=found?.is_active===true?await getProducts(found.id):[];
+    if(request!==storeRequest)return;
+    if(!found){$('storeName').textContent='ಅಂಗಡಿ ಸಿಗಲಿಲ್ಲ (Store not found)';return}
+    shop=found;items=list;
+    $('storeName').textContent=shop.shop_name;$('storeCity').textContent='📍 '+shop.city;
+    if(shop.is_active!==true){$('inactive').hidden=false;$('search').hidden=$('cats').hidden=$('products').hidden=true;return}
+    renderStore();
+  }catch(e){if(request===storeRequest){$('storeName').textContent='ಸ್ಟೋರ್ ತೆರೆಯಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';toast(e.message)}}
+}
+function renderStore(){
+  const cats=['',...new Set(items.map(p=>p.category))];
+  $('cats').innerHTML=cats.map(c=>`<button data-cat="${esc(c)}" class="${c===category?'on':''}" aria-pressed="${c===category}">${c?esc(c):'ಎಲ್ಲಾ (All)'}</button>`).join('');
+  const q=$('search').value.trim().toLowerCase();
+  const list=items.filter(p=>(!category||p.category===category)&&p.name.toLowerCase().includes(q));
+  $('products').innerHTML=list.map(p=>`<article class="product"><button class="view" data-view="${esc(p.id)}" aria-label="${esc(p.name)}">${pic(p,'')}</button><button class="view" data-view="${esc(p.id)}"><b>${esc(p.name)}</b></button><small>${esc(p.category)}</small><span class="price">${priceHtml(p)}${off(p)}</span>${pills(p)}<button class="green" data-add="${esc(p.id)}">Add to Cart</button>${shareBtn(p)}</article>`).join('')||'<p>ಯಾವುದೇ ಸಾಮಾನು ಸಿಗಲಿಲ್ಲ (No products found)</p>';
+}
+const cartEntries=()=>Object.keys(cart).filter(k=>cart[k]>0).map(key=>{
+  const [id,variant]=JSON.parse(key),p=byId(items,id);
+  return p&&{...p,key,qty:cart[key],label:variant?`${p.name} [${variant}]`:p.name};
+}).filter(Boolean);
+const total=list=>list.reduce((sum,p)=>sum+p.price*p.qty,0);
+function renderCart(){
+  const list=cartEntries(),count=list.reduce((n,p)=>n+p.qty,0);
+  $('cartbar').hidden=!count;
+  if(!count)$('cartLines').hidden=true;
+  $('cartToggle').textContent=`🛒 ${count} items, ${money(total(list))} ${$('cartLines').hidden?'▲':'▼'}`;
+  $('cartToggle').setAttribute('aria-expanded',!$('cartLines').hidden);
+  $('cartLines').innerHTML=list.map(p=>`<div class="item"><div>${esc(p.label)}<br>${money(p.price*p.qty)}</div><button data-qty="-1" data-key="${esc(p.key)}" aria-label="Remove one">−</button><b>${p.qty}</b><button data-qty="1" data-key="${esc(p.key)}" aria-label="Add one">+</button></div>`).join('');
+}
+function change(key,n){cart[key]=Math.max(0,(cart[key]||0)+n);renderCart()}
+$('search').oninput=renderStore;
+$('cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){category=b.dataset.cat;renderStore()}};
+function addToCart(id){
+  const p=byId(items,id),list=variantsOf(p),variant=list.includes(picked[id])?picked[id]:'';
+  if(list.length&&!variant){toast('ಮೊದಲು ಬಣ್ಣ / ಸೈಜ್ ಆಯ್ಕೆ ಮಾಡಿ (Choose a colour / size first)');return false}
+  change(JSON.stringify([id,variant]),1);toast('ಕಾರ್ಟ್‌ಗೆ ಸೇರಿಸಲಾಗಿದೆ (Added)');return true;
+}
+function pick(button){
+  picked[button.dataset.id]=button.dataset.pick;
+  for(const b of button.parentElement.children){const on=b===button;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+}
+function share(p){
+  const v=picked[p.id]?` [${picked[p.id]}]`:'';
+  whatsapp('',`${p.name}${v} - ${money(p.price)}\n${p.image_url?'ಫೋಟೋ (Photo): '+p.image_url+'\n':''}ಅಂಗಡಿ (Store): ${storeUrl(shop.slug)}`);
+}
+function openProduct(p){
+  const photos=[...new Set([p.image_url,...(Array.isArray(p.extra_images)?p.extra_images:[])])].filter(u=>/^https?:\/\//i.test(u||''));
+  const big=u=>pic({...p,image_url:u},'');
+  $('detail').innerHTML=`<button data-close aria-label="Close">✕</button><div id="mainPhoto">${big(photos[0])}</div>
+  <div class="row">${photos.length>1?photos.map(u=>`<button class="view" data-photo="${esc(u)}">${pic({...p,image_url:u},'thumb')}</button>`).join(''):''}</div>
+  <h2>${esc(p.name)}</h2><p>${esc(p.category)}</p><p class="price">${priceHtml(p)}${off(p)}</p>${pills(p)}
+  <p style="white-space:pre-line">${esc(p.description)}</p>
+  <div class="row"><button class="green" data-add="${esc(p.id)}">+ Add to Cart</button>${shareBtn(p)}</div>`;
+  $('detail').onclick=e=>{
+    const t=e.target.closest('button');if(!t)return;
+    const d=t.dataset;
+    if(d.photo)$('mainPhoto').innerHTML=big(d.photo);
+    else if(d.pick){pick(t);renderStore()}
+    else if(d.share)share(p);
+    else if(!d.add||addToCart(d.add))$('productModal').close();
+    else{const msg=t.parentElement;if(!$('pickMsg'))msg.insertAdjacentHTML('beforebegin','<p id="pickMsg" role="alert">ಮೊದಲು ಬಣ್ಣ / ಸೈಜ್ ಆಯ್ಕೆ ಮಾಡಿ (Choose a colour / size first)</p>')}
+  };
+  $('productModal').showModal();
+}
+$('products').onclick=e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const d=t.dataset;
+  if(d.pick)pick(t);
+  else if(d.add)addToCart(d.add);
+  else if(d.share)share(byId(items,d.share));
+  else if(d.view)openProduct(byId(items,d.view));
+};
+$('cartLines').onclick=e=>{const b=e.target.closest('[data-qty]');if(b)change(b.dataset.key,Number(b.dataset.qty))};
+$('cartToggle').onclick=()=>{$('cartLines').hidden=!$('cartLines').hidden;renderCart()};
+$('orderBtn').onclick=()=>{if(shop&&cartEntries().length){$('checkoutMsg').textContent='';$('checkoutModal').showModal()}};
+$('checkoutClose').onclick=()=>$('checkoutModal').close();
+$('checkoutForm').onchange=e=>{
+  if(e.target.name!=='mode')return;
+  const home=e.target.hasAttribute('data-home');
+  $('addressBox').hidden=!home;$('checkoutForm').elements.address.required=home;
+};
+$('checkoutForm').onsubmit=e=>{
+  e.preventDefault();
+  const v=Object.fromEntries(new FormData(e.target)),list=cartEntries();
+  if(!shop||!list.length)return $('checkoutModal').close();
+  const name=v.customer.trim(),phone=v.phone.replace(/\D/g,''),home=!$('addressBox').hidden,address=v.address.trim();
+  if(!name||phone.length<10||phone.length>13||(home&&!address)){$('checkoutMsg').textContent='ಹೆಸರು, ಸರಿಯಾದ ಫೋನ್ ನಂಬರ್ ಮತ್ತು ವಿಳಾಸ ಪರಿಶೀಲಿಸಿ (Check name, phone number and address)';return}
+  const lines=list.map((p,i)=>`${i+1}. ${p.label} × ${p.qty} @ ${money(p.price)} = ${money(p.price*p.qty)}`);
+  const text=`ನಮಸ್ಕಾರ ${shop.shop_name}! 🙏\nನನ್ನ ಆರ್ಡರ್ (My order):\n\n${lines.join('\n')}\n\nಒಟ್ಟು (Total): ${money(total(list))}\n\nಹೆಸರು (Name): ${name}\nಫೋನ್ (Phone): ${v.phone.trim()}\nಡೆಲಿವರಿ (Delivery): ${v.mode}${home?'\nವಿಳಾಸ (Address): '+address:''}`;
+  $('checkoutModal').close();
+  whatsapp(String(shop.whatsapp_number).replace(/\D/g,''),text);
+};
+
+/* Navigation */
+function route(){
+  const slug=slugInUrl();
+  if(slug)return loadStore(slug);
+  storeRequest++;
+  if(user)loadDashboard();else show('landing');
+}
+$('previewBtn').onclick=()=>{setUrl(storeUrl(myShop.slug));loadStore(myShop.slug)};
+$('backBtn').onclick=$('brand').onclick=()=>{if(!user&&slugInUrl())return;setUrl(location.href.split(/[?#]/)[0]);route()};
+$('copyBtn').onclick=()=>navigator.clipboard?.writeText(storeUrl(myShop.slug)).then(()=>toast('ಕಾಪಿ ಆಗಿದೆ (Copied)')).catch(()=>toast('ಲಿಂಕ್ ಆಯ್ಕೆ ಮಾಡಿ ಕಾಪಿ ಮಾಡಿ'));
+window.onpopstate=route;
+$('startBtn').onclick=()=>openAuth(true);
+$('authBtn').onclick=async()=>{if(!user)return openAuth(false);const {error}=await db.auth.signOut();if(error)toast(error.message)};
+$('authSwitch').onclick=()=>openAuth(!signup);
+$('authClose').onclick=()=>$('authModal').close();
+$('authForm').onsubmit=e=>{e.preventDefault();busy($('authSubmit'),async()=>{
+  const v=Object.fromEntries(new FormData(e.target));
+  const options={emailRedirectTo:location.protocol.startsWith('http')?location.href.split(/[?#]/)[0]:undefined};
+  const {data,error}=signup?await db.auth.signUp({...v,options}):await db.auth.signInWithPassword(v);
+  if(error){$('authMsg').textContent=error.message;return}
+  if(!data.session){$('authMsg').textContent='ನಿಮ್ಮ email ಪರಿಶೀಲಿಸಿ, ದೃಢೀಕರಿಸಿ, ನಂತರ ಲಾಗಿನ್ ಮಾಡಿ (Confirm your email, then log in).';return}
+  e.target.reset();$('authModal').close();
+})};
+
+if(window.supabase){
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  let started=false;
+  db.auth.onAuthStateChange((event,session)=>{
+    const next=session?.user||null,changed=next?.id!==user?.id;
+    user=next;
+    if(!started||changed){started=true;setTimeout(route)}
+  });
+}else{
+  ['authBtn','startBtn'].forEach(id=>$(id).disabled=true);
+  toast('ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ ಪುಟ ರಿಫ್ರೆಶ್ ಮಾಡಿ (Could not load. Check connection.)');
+}
+</script>
+</body>
+</html>
