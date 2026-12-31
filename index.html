@@ -419,7 +419,10 @@ $('checkoutForm').onsubmit=e=>{
   if(!shop||!list.length)return $('checkoutModal').close();
   const name=v.customer.trim(),phone=v.phone.replace(/\D/g,''),home=!$('addressBox').hidden,address=v.address.trim();
   if(!name||phone.length<10||phone.length>13||(home&&!address)){$('checkoutMsg').textContent='ಹೆಸರು, ಸರಿಯಾದ ಫೋನ್ ನಂಬರ್ ಮತ್ತು ವಿಳಾಸ ಪರಿಶೀಲಿಸಿ (Check name, phone number and address)';return}
-  const lines=list.map((p,i)=>`${i+1}. ${p.label} × ${p.qty} @ ${money(p.price)} = ${money(p.price*p.qty)}`);
+  const lines=list.map((p,i)=>{
+    const photo=p.image_url||(Array.isArray(p.extra_images)?p.extra_images[0]:'');
+    return `${i+1}. ${p.label} × ${p.qty} @ ${money(p.price)} = ${money(p.price*p.qty)}`+(photo?`\n🖼️ Photo: ${photo}`:'');
+  });
   const text=`ನಮಸ್ಕಾರ ${shop.shop_name}! 🙏\nನನ್ನ ಆರ್ಡರ್ (My order):\n\n${lines.join('\n')}\n\nಒಟ್ಟು (Total): ${money(total(list))}\n\nಹೆಸರು (Name): ${name}\nಫೋನ್ (Phone): ${v.phone.trim()}\nಡೆಲಿವರಿ (Delivery): ${v.mode}${home?'\nವಿಳಾಸ (Address): '+address:''}`;
   $('checkoutModal').close();
   whatsapp(String(shop.whatsapp_number).replace(/\D/g,''),text);
